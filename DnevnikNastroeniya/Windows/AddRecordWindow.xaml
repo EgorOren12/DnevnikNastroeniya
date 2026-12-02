@@ -112,7 +112,7 @@
                 BorderThickness="0" 
                 FontWeight="Bold" 
                 Cursor="Hand"
-                Click="BtnSave_Click"
+
                 />
     </Grid>
 </Window>
