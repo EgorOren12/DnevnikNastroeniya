@@ -326,7 +326,7 @@
                             <TextBlock Text="Выполняется анализ..."
                                     Foreground="#4A90E2"
                                     FontWeight="SemiBold"
-                                    Margin="0,0,0,10"/>      
+                                    Margin="0,0,0,10"/>
                             <Border Background="#F8F9FA"
                                     BorderBrush="#4A90E2"
                                     BorderThickness="2"
@@ -368,12 +368,132 @@
             <TabItem Header="Статистика"
                      HeaderTemplate="{StaticResource TabHeaderTemplate}"
                      Padding="0">
-                <TextBlock Text="Статистика настроения"
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20">
+
+                        <TextBlock Text="Статистика настроения"
                        FontSize="24"
                        FontWeight="Bold"
                        Margin="0,0,0,20"/>
 
-                </TabItem>
+                        <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="0,0,0,15">
+
+                            <StackPanel Margin="0,0,15,0">
+                                <TextBlock Text="Дата начала"
+                               Margin="0,0,0,5"/>
+                                <DatePicker SelectedDate="{Binding StatisticsFromDate}"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,0,15,0">
+                                <TextBlock Text="Дата окончания"
+                               Margin="0,0,0,5"/>
+                                <DatePicker SelectedDate="{Binding StatisticsToDate}"/>
+                            </StackPanel>
+
+                            <Button Content="Показать"
+                                    Command="{Binding RefreshStatisticsCommand}"
+                                    Padding="15,7"
+                                    VerticalAlignment="Bottom"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding StatisticsErrorMessage}"
+                                   Foreground="Red"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,15"/>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#F1F5F9" CornerRadius="10" Padding="16" Margin="0,0,7,0">
+                                <StackPanel>
+                                    <TextBlock Text="Всего записей" Foreground="#64748B" FontSize="13"/>
+                                    <TextBlock Text="{Binding StatisticsRecordsCount}" FontSize="26" FontWeight="Bold" Foreground="#1E293B"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="10" Padding="16" Margin="7,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Среднее настроение" Foreground="#64748B" FontSize="13"/>
+                                    <TextBlock Text="{Binding StatisticsAverageMood}" FontSize="26" FontWeight="Bold" Foreground="#1E293B"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <GroupBox Header="Динамика настроения"
+                                  Padding="10"
+                                  Margin="0,0,0,15">
+                            <lvc:CartesianChart
+                                Series="{Binding DailyMoodSeries}"
+                                XAxes="{Binding DailyMoodXAxes}"
+                                Height="260"/>
+                        </GroupBox>
+
+                        <GroupBox Header="Распределение оценок настроения"
+                                  Padding="10"
+                                  Margin="0,0,0,15">
+                            <lvc:PieChart
+                                    Series="{Binding MoodDistributionSeries}"
+                                    Height="260"/>
+                        </GroupBox>
+
+                        <GroupBox Header="Факторы и среднее настроение"
+                              Padding="10"
+                              Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="Количество записей, в которых отмечен каждый фактор." TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,8"/>
+                                <lvc:CartesianChart
+                                    Series="{Binding FactorSeries}"
+                                    XAxes="{Binding FactorXAxes}"
+                                    Height="220"/>
+                                <TextBlock Text="Средняя оценка настроения в записях с этим фактором." TextWrapping="Wrap" Foreground="#64748B" Margin="0,12,0,8"/>
+                                <lvc:CartesianChart
+                                    Series="{Binding FactorAverageMoodSeries}"
+                                    XAxes="{Binding FactorAverageMoodXAxes}"
+                                    Height="220"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Частота использования тегов"
+                                  Padding="10"
+                                  Margin="0,0,0,15">
+                            <lvc:CartesianChart
+                                Series="{Binding TagSeries}"
+                                XAxes="{Binding TagXAxes}"
+                                Height="260"/>
+                        </GroupBox>
+
+                        <GroupBox Header="Прогноз настроения на период" Padding="10" Margin="0,0,0,15">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Количество дней (1–90):" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox Width="55" Text="{Binding ForecastPeriodDays, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <Button Content="Рассчитать прогноз и риск спада"
+                                            Command="{Binding GeneratePeriodForecastCommand}"/>
+                                </StackPanel>
+                                <TextBlock Text="Прогноз строится по линейному тренду дневных средних оценок." Foreground="#64748B" TextWrapping="Wrap" Margin="0,8,0,8"/>
+                                <TextBlock Text="{Binding PeriodForecastText}" TextWrapping="Wrap"/>
+                                <TextBlock Text="Оценка вероятности эмоционального спада" FontWeight="Bold" Margin="0,12,0,4"/>
+                                <TextBlock Text="{Binding DeclineRiskText}" TextWrapping="Wrap"/>
+                                <TextBlock Text="Оценка эвристическая, не является медицинским или клиническим заключением." Foreground="#64748B" FontStyle="Italic" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Рекомендации и наблюдения" Padding="10" Margin="0,0,0,15">
+                            <TextBlock Text="{Binding RecommendationsText}" TextWrapping="Wrap"/>
+                        </GroupBox>
+
+                        <Button Content="Сформировать и сохранить текстовый отчёт (.txt)"
+                                Command="{Binding ExportReportCommand}"
+                                HorizontalAlignment="Left"
+                                Margin="0,0,0,20"/>
+
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
     </Grid>
 </Window>

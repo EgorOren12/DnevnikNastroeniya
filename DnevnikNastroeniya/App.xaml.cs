@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using DnevnikNastroeniya.Services;
 using DnevnikNastroeniya.ViewModels;
 using DnevnikNastroeniya.Windows;
+using DnevnikNastroeniya.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace DnevnikNastroeniya
 {
@@ -15,6 +17,11 @@ namespace DnevnikNastroeniya
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            using (var context = new AppDbContext())
+            {
+                context.Database.EnsureCreated();
+            }
 
             try
             {

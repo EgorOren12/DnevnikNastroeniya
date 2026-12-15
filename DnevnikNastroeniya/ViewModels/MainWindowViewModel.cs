@@ -2,6 +2,9 @@
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.IO;
+using Microsoft.Win32;
+using DnevnikNastroeniya.Models.Statistics;
 using System.Windows;
 using System.Windows.Input;
 using DnevnikNastroeniya.Data;
@@ -33,6 +36,10 @@ namespace DnevnikNastroeniya.ViewModels
 
         private DateTime? _statisticsFromDate;
         private DateTime? _statisticsToDate;
+        private int _forecastPeriodDays = 7;
+        private string _periodForecastText = "Прогноз за период ещё не сформирован.";
+        private string _declineRiskText = "Оценка риска ещё не рассчитана.";
+        private string _recommendationsText = "Рекомендации появятся после загрузки статистики.";
 
         public string UserName
         {
@@ -60,6 +67,20 @@ namespace DnevnikNastroeniya.ViewModels
         {
             get => _statisticsErrorMessage;
             set => SetProperty(ref _statisticsErrorMessage, value);
+        }
+
+        private string _statisticsRecordsCount = "0";
+        public string StatisticsRecordsCount
+        {
+            get => _statisticsRecordsCount;
+            private set => SetProperty(ref _statisticsRecordsCount, value);
+        }
+
+        private string _statisticsAverageMood = "—";
+        public string StatisticsAverageMood
+        {
+            get => _statisticsAverageMood;
+            private set => SetProperty(ref _statisticsAverageMood, value);
         }
 
         public ObservableCollection<Record> Records { get; } = new();
@@ -165,11 +186,65 @@ namespace DnevnikNastroeniya.ViewModels
             private set => SetProperty(ref _factorXAxes, value);
         }
 
+        private ISeries[] _factorAverageMoodSeries = Array.Empty<ISeries>();
+        public ISeries[] FactorAverageMoodSeries
+        {
+            get => _factorAverageMoodSeries;
+            private set => SetProperty(ref _factorAverageMoodSeries, value);
+        }
+
+        private Axis[] _factorAverageMoodXAxes = Array.Empty<Axis>();
+        public Axis[] FactorAverageMoodXAxes
+        {
+            get => _factorAverageMoodXAxes;
+            private set => SetProperty(ref _factorAverageMoodXAxes, value);
+        }
+
+        private ISeries[] _tagSeries = Array.Empty<ISeries>();
+        public ISeries[] TagSeries
+        {
+            get => _tagSeries;
+            private set => SetProperty(ref _tagSeries, value);
+        }
+
+        private Axis[] _tagXAxes = Array.Empty<Axis>();
+        public Axis[] TagXAxes
+        {
+            get => _tagXAxes;
+            private set => SetProperty(ref _tagXAxes, value);
+        }
+
         public ICommand AddRecordCommand { get; }
         public ICommand EditRecordCommand { get; }
         public ICommand DeleteRecordCommand { get; }
         public ICommand GenerateForecastCommand { get; }
         public ICommand RefreshStatisticsCommand { get; }
+        public ICommand GeneratePeriodForecastCommand { get; }
+        public ICommand ExportReportCommand { get; }
+        public int ForecastPeriodDays
+        {
+            get => _forecastPeriodDays;
+            set => SetProperty(ref _forecastPeriodDays, value);
+        }
+
+        public string PeriodForecastText
+        {
+            get => _periodForecastText;
+            private set => SetProperty(ref _periodForecastText, value);
+        }
+
+        public string DeclineRiskText
+        {
+            get => _declineRiskText;
+            private set => SetProperty(ref _declineRiskText, value);
+        }
+
+        public string RecommendationsText
+        {
+            get => _recommendationsText;
+            private set => SetProperty(ref _recommendationsText, value);
+        }
+
         public ICommand LogoutCommand { get; }
         public ICommand OpenReferenceDataCommand { get; }
 
@@ -195,6 +270,12 @@ namespace DnevnikNastroeniya.ViewModels
 
             RefreshStatisticsCommand = new RelayCommand(
                 _ => LoadStatistics());
+
+            GeneratePeriodForecastCommand = new RelayCommand(
+                _ => GeneratePeriodForecast());
+
+            ExportReportCommand = new RelayCommand(
+                _ => ExportTextReport());
 
             LogoutCommand = new RelayCommand(_ => Logout());
 
@@ -428,6 +509,51 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        private void GeneratePeriodForecast()
+        {
+            try
+            {
+                var forecast = _statisticsService.GetPeriodForecast(_clientId, ForecastPeriodDays);
+                PeriodForecastText = string.Join(Environment.NewLine,
+                    forecast.Select(item => $"{item.Date:dd.MM.yyyy} — ожидаемая оценка: {item.PredictedMood:0.00}/10"));
+                var risk = _statisticsService.GetDeclineRisk(_clientId);
+                DeclineRiskText = $"{risk.ProbabilityPercent}% — {risk.Description}. Расчёт основан на {risk.SampleDays} последних днях с записями.";
+            }
+            catch (Exception ex)
+            {
+                PeriodForecastText = "Не удалось построить прогноз: " + ex.Message;
+                DeclineRiskText = "Не удалось оценить риск: " + ex.Message;
+            }
+        }
+
+        private void ExportTextReport()
+        {
+            try
+            {
+                string report = _statisticsService.BuildTextReport(
+                    _clientId, StatisticsFromDate?.Date, StatisticsToDate?.Date);
+
+                var dialog = new SaveFileDialog
+                {
+                    Title = "Сохранить текстовый отчёт",
+                    Filter = "Текстовый файл (*.txt)|*.txt",
+                    FileName = $"Отчёт_по_настроению_{DateTime.Now:yyyyMMdd_HHmm}.txt",
+                    DefaultExt = ".txt"
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    File.WriteAllText(dialog.FileName, report, System.Text.Encoding.UTF8);
+                    MessageBox.Show("Отчёт сохранён.", "Готово", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось сформировать отчёт: " + ex.Message,
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void LoadStatistics()
         {
             StatisticsErrorMessage = string.Empty;
@@ -435,7 +561,11 @@ namespace DnevnikNastroeniya.ViewModels
             try
             {
                 if (_clientId <= 0)
+                {
+                    StatisticsRecordsCount = "0";
+                    StatisticsAverageMood = "—";
                     return;
+                }
 
                 if (StatisticsFromDate.HasValue &&
                     StatisticsToDate.HasValue &&
@@ -457,6 +587,28 @@ namespace DnevnikNastroeniya.ViewModels
 
                 var factorStatistics =
                     _statisticsService.GetFactorStatistics(_clientId, from, to);
+
+                var tagStatistics =
+                    _statisticsService.GetTagStatistics(_clientId, from, to);
+
+                RecommendationsText = string.Join(Environment.NewLine + Environment.NewLine,
+                    _statisticsService.GetRecommendations(_clientId, from, to).Select((item, index) => $"{index + 1}. {item}"));
+                try
+                {
+                    var risk = _statisticsService.GetDeclineRisk(_clientId);
+                    DeclineRiskText = $"{risk.ProbabilityPercent}% — {risk.Description}. Расчёт основан на {risk.SampleDays} последних днях с записями.";
+                }
+                catch (InvalidOperationException)
+                {
+                    DeclineRiskText = "Недостаточно данных для оценки (нужно минимум три дня с записями).";
+                }
+
+                int recordsCount = dailyStatistics.Sum(item => item.RecordsCount);
+                StatisticsRecordsCount = recordsCount.ToString();
+                StatisticsAverageMood = recordsCount == 0
+                    ? "—"
+                    : (dailyStatistics.Sum(item => item.AverageMood * item.RecordsCount)
+                        / recordsCount).ToString("0.00");
 
                 DailyMoodSeries = new ISeries[]
                 {
@@ -508,9 +660,52 @@ namespace DnevnikNastroeniya.ViewModels
                     }
                 };
 
+                FactorAverageMoodSeries = new ISeries[]
+                {
+                    new ColumnSeries<double>
+                    {
+                        Name = "Средняя оценка настроения",
+                        Values = factorStatistics
+                            .Select(item => item.AverageMood)
+                            .ToArray()
+                    }
+                };
+
+                FactorAverageMoodXAxes = new[]
+                {
+                    new Axis
+                    {
+                        Labels = factorStatistics
+                            .Select(item => item.FactorName)
+                            .ToArray()
+                    }
+                };
+
+                TagSeries = new ISeries[]
+                {
+                    new ColumnSeries<double>
+                    {
+                        Name = "Количество записей",
+                        Values = tagStatistics
+                            .Select(item => (double)item.RecordsCount)
+                            .ToArray()
+                    }
+                };
+
+                TagXAxes = new[]
+                {
+                    new Axis
+                    {
+                        Labels = tagStatistics
+                            .Select(item => item.TagName)
+                            .ToArray()
+                    }
+                };
+
                 if (!dailyStatistics.Any() &&
                     !moodStatistics.Any() &&
-                    !factorStatistics.Any())
+                    !factorStatistics.Any() &&
+                    !tagStatistics.Any())
                 {
                     StatisticsErrorMessage =
                         "За выбранный период пока нет данных для статистики.";
