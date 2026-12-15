@@ -22,7 +22,7 @@ namespace DnevnikNastroeniya.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer(@"Server=172.20.10.8;Database=DnevnikNastroeniya;User Id=sa;Password=afsdh13489!;TrustServerCertificate=True;Encrypt=False;");
+            optionsBuilder.UseSqlServer(@"Server=DESKTOP-PRB90QH\SQLEXPRESS;Database=DnevnikNastroeniya;User Id=sa;Password=afsdh13489!;TrustServerCertificate=True;Encrypt=False;");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,32 +1,38 @@
-﻿
+﻿using System;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
 using DnevnikNastroeniya.Data;
 using DnevnikNastroeniya.Helpers;
 using DnevnikNastroeniya.Models;
 using DnevnikNastroeniya.Services;
 using DnevnikNastroeniya.Windows;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Input;
 
 namespace DnevnikNastroeniya.ViewModels
 {
     public class MainWindowViewModel : ViewModelBase
     {
+        private readonly int _clientId;
         private readonly RecordService _recordService = new();
+        private readonly StatisticsService _statisticsService = new();
+        private readonly INavigationService _navigationService;
 
         private string _userName = string.Empty;
-        private string _lastRecordText = "У вас пока нет записей.";
+        private string _lastRecordText = "Записей пока нет.";
         private string _searchText = string.Empty;
-        private ObservableCollection<Record> _records = new();
-        private ObservableCollection<Record> _filteredRecords = new();
+        private string _statisticsErrorMessage = string.Empty;
+
+        private Record? _selectedRecord;
         private Forecast? _lastForecast;
         private bool _isForecastLoading;
-        private Record? _selectedRecord;
+
+        private DateTime? _statisticsFromDate;
+        private DateTime? _statisticsToDate;
 
         public string UserName
         {
@@ -39,31 +45,6 @@ namespace DnevnikNastroeniya.ViewModels
             get => _lastRecordText;
             set => SetProperty(ref _lastRecordText, value);
         }
-        public Record? SelectedRecord
-        {
-            get => _selectedRecord;
-            set
-            {
-                if (SetProperty(ref _selectedRecord, value))
-                    CommandManager.InvalidateRequerySuggested();
-            }
-        }
-
-        public ObservableCollection<Record> Records
-        {
-            get => _records;
-            set
-            {
-                if (SetProperty(ref _records, value))
-                    ApplyFilter();
-            }
-        }
-
-        public ObservableCollection<Record> FilteredRecords
-        {
-            get => _filteredRecords;
-            set => SetProperty(ref _filteredRecords, value);
-        }
 
         public string SearchText
         {
@@ -73,6 +54,22 @@ namespace DnevnikNastroeniya.ViewModels
                 if (SetProperty(ref _searchText, value))
                     ApplyFilter();
             }
+        }
+
+        public string StatisticsErrorMessage
+        {
+            get => _statisticsErrorMessage;
+            set => SetProperty(ref _statisticsErrorMessage, value);
+        }
+
+        public ObservableCollection<Record> Records { get; } = new();
+
+        public ObservableCollection<Record> FilteredRecords { get; } = new();
+
+        public Record? SelectedRecord
+        {
+            get => _selectedRecord;
+            set => SetProperty(ref _selectedRecord, value);
         }
 
         public Forecast? LastForecast
@@ -85,18 +82,7 @@ namespace DnevnikNastroeniya.ViewModels
                     OnPropertyChanged(nameof(ForecastText));
                     OnPropertyChanged(nameof(ForecastConfidence));
                     OnPropertyChanged(nameof(ForecastState));
-                }
-            }
-        }
-
-        public bool IsForecastLoading
-        {
-            get => _isForecastLoading;
-            set
-            {
-                if (SetProperty(ref _isForecastLoading, value))
-                {
-                    CommandManager.InvalidateRequerySuggested();
+                    OnPropertyChanged(nameof(ForecastTargetDate));
                 }
             }
         }
@@ -106,181 +92,197 @@ namespace DnevnikNastroeniya.ViewModels
 
         public string ForecastConfidence =>
             LastForecast == null
-                ? string.Empty
-                : $"Уверенность: {LastForecast.Confidence}%";
+                ? "—"
+                : LastForecast.Confidence;
 
         public string ForecastState =>
-            LastForecast?.State ?? string.Empty;
+            LastForecast?.State ?? "Нет данных";
+
+        public string ForecastTargetDate =>
+            LastForecast == null
+                ? "—"
+                : LastForecast.Target_Date.ToString("dd.MM.yyyy");
+
+        public bool IsForecastLoading
+        {
+            get => _isForecastLoading;
+            set
+            {
+                if (SetProperty(ref _isForecastLoading, value))
+                    CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        public DateTime? StatisticsFromDate
+        {
+            get => _statisticsFromDate;
+            set => SetProperty(ref _statisticsFromDate, value);
+        }
+
+        public DateTime? StatisticsToDate
+        {
+            get => _statisticsToDate;
+            set => SetProperty(ref _statisticsToDate, value);
+        }
+
+        private ISeries[] _dailyMoodSeries = Array.Empty<ISeries>();
+
+        public ISeries[] DailyMoodSeries
+        {
+            get => _dailyMoodSeries;
+            private set => SetProperty(ref _dailyMoodSeries, value);
+        }
+
+        private Axis[] _dailyMoodXAxes = Array.Empty<Axis>();
+
+        public Axis[] DailyMoodXAxes
+        {
+            get => _dailyMoodXAxes;
+            private set => SetProperty(ref _dailyMoodXAxes, value);
+        }
+
+        private ISeries[] _moodDistributionSeries = Array.Empty<ISeries>();
+
+        public ISeries[] MoodDistributionSeries
+        {
+            get => _moodDistributionSeries;
+            private set => SetProperty(ref _moodDistributionSeries, value);
+        }
+
+        private ISeries[] _factorSeries = Array.Empty<ISeries>();
+
+        public ISeries[] FactorSeries
+        {
+            get => _factorSeries;
+            private set => SetProperty(ref _factorSeries, value);
+        }
+
+        private Axis[] _factorXAxes = Array.Empty<Axis>();
+
+        public Axis[] FactorXAxes
+        {
+            get => _factorXAxes;
+            private set => SetProperty(ref _factorXAxes, value);
+        }
 
         public ICommand AddRecordCommand { get; }
         public ICommand EditRecordCommand { get; }
         public ICommand DeleteRecordCommand { get; }
         public ICommand GenerateForecastCommand { get; }
+        public ICommand RefreshStatisticsCommand { get; }
         public ICommand LogoutCommand { get; }
+        public ICommand OpenReferenceDataCommand { get; }
 
-        public MainWindowViewModel()
+        public MainWindowViewModel(INavigationService navigationService)
         {
+            _navigationService = navigationService;
+
+            _clientId = AppState.CurrentClientId;
             UserName = AppState.CurrentUserName;
 
-            AddRecordCommand = new RelayCommand(
-                _ => AddRecord());
-
+            AddRecordCommand = new RelayCommand(_ => AddRecord());
             EditRecordCommand = new RelayCommand(
-                _ => EditRecord(SelectedRecord),
+                _ => EditRecord(),
                 _ => SelectedRecord != null);
 
             DeleteRecordCommand = new RelayCommand(
-                _ => DeleteRecord(SelectedRecord),
+                _ => DeleteRecord(),
                 _ => SelectedRecord != null);
 
             GenerateForecastCommand = new RelayCommand(
-                async _ => await GenerateForecast(),
+                async _ => await GenerateForecastAsync(),
                 _ => !IsForecastLoading);
 
-            LogoutCommand = new RelayCommand(
-                _ => Logout());
+            RefreshStatisticsCommand = new RelayCommand(
+                _ => LoadStatistics());
+
+            LogoutCommand = new RelayCommand(_ => Logout());
+
+            OpenReferenceDataCommand = new RelayCommand(_ => OpenReferenceData());
 
             LoadData();
+            LoadLastForecast();
+            LoadStatistics();
         }
 
         private void LoadData()
         {
             try
             {
-                if (AppState.CurrentClientId <= 0)
-                {
-                    Records.Clear();
-                    FilteredRecords.Clear();
-                    LastRecordText = "Пользователь не авторизован.";
-                    LastForecast = null;
-                    return;
-                }
+                Records.Clear();
 
-                var allRecords = _recordService.GetRecords(
-                    AppState.CurrentClientId);
+                foreach (var record in _recordService.GetRecords(_clientId))
+                    Records.Add(record);
 
-                Records = new ObservableCollection<Record>(allRecords);
+                ApplyFilter();
 
-                var lastRecord = allRecords.FirstOrDefault();
+                var lastRecord = Records.FirstOrDefault();
 
                 LastRecordText = lastRecord == null
-                    ? "У вас пока нет записей."
-                    : $"Настроение: {lastRecord.Mood_Level} | {lastRecord.Comment}";
-
-                LoadLastForecast();
-                ApplyFilter();
+                    ? "Записей пока нет."
+                    : $"Последняя запись: {lastRecord.CreationDate:dd.MM.yyyy}, " +
+                      $"настроение: {lastRecord.Mood_Level}.";
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Не удалось загрузить данные:\n" + ex.Message,
+                    "Не удалось загрузить записи: " + ex.Message,
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-            }
-        }
-
-        private void LoadLastForecast()
-        {
-            try
-            {
-                using var context = new AppDbContext();
-
-                LastForecast = context.Forecasts
-                    .AsNoTracking()
-                    .Include(f => f.Note)
-                    .Where(f =>
-                        f.Note != null &&
-                        f.Note.IdClient == AppState.CurrentClientId)
-                    .OrderByDescending(f => f.CreationDate)
-                    .FirstOrDefault();
-            }
-            catch (Exception ex)
-            {
-                LastForecast = null;
-
-                MessageBox.Show(
-                    "Не удалось загрузить прогноз:\n" + ex.Message,
-                    "Ошибка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
             }
         }
 
         private void ApplyFilter()
         {
-            string search = SearchText.Trim();
+            FilteredRecords.Clear();
 
-            var result = Records.AsEnumerable();
+            var query = Records.AsEnumerable();
 
-            if (!string.IsNullOrWhiteSpace(search))
+            if (!string.IsNullOrWhiteSpace(SearchText))
             {
-                result = result.Where(record =>
+                string search = SearchText.Trim();
+
+                query = query.Where(record =>
                     (record.Comment ?? string.Empty)
                         .Contains(search, StringComparison.OrdinalIgnoreCase)
-                    ||
-                    record.Mood_Level.ToString()
+                    || record.Mood_Level.ToString().Contains(search)
+                    || (record.Scale?.Name ?? string.Empty)
                         .Contains(search, StringComparison.OrdinalIgnoreCase)
-                    ||
-                    (record.Scale?.Name ?? string.Empty)
-                        .Contains(search, StringComparison.OrdinalIgnoreCase)
-                    ||
-                    record.Tags.Any(tag =>
-                        tag.Name.Contains(
-                            search,
-                            StringComparison.OrdinalIgnoreCase))
-                    ||
-                    record.Factor_Types.Any(factor =>
-                        factor.Name.Contains(
-                            search,
-                            StringComparison.OrdinalIgnoreCase)));
+                    || record.Tags.Any(tag =>
+                        tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    || record.Factor_Types.Any(factor =>
+                        factor.Name.Contains(search, StringComparison.OrdinalIgnoreCase)));
             }
 
-            FilteredRecords = new ObservableCollection<Record>(
-                result.OrderByDescending(r => r.CreationDate)
-                      .ThenByDescending(r => r.TimeOfCreation));
+            foreach (var record in query)
+                FilteredRecords.Add(record);
         }
 
         private void AddRecord()
         {
-            try
+            var window = new AddRecordWindow
             {
-                var window = new AddRecordWindow();
+                Owner = Application.Current.MainWindow
+            };
 
-                if (Application.Current.MainWindow != null)
-                    window.Owner = Application.Current.MainWindow;
-
-                if (window.ShowDialog() == true)
-                    LoadData();
-            }
-            catch (Exception ex)
+            if (window.ShowDialog() == true)
             {
-                MessageBox.Show(
-                    "Не удалось открыть окно добавления записи:\n" + ex.Message,
-                    "Ошибка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                LoadData();
+                LoadStatistics();
             }
         }
 
-        private void EditRecord(Record? selectedRecord)
+        private void EditRecord()
         {
-            if (selectedRecord == null)
-            {
-                MessageBox.Show(
-                    "Сначала выберите запись для редактирования.",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
+            if (SelectedRecord == null)
                 return;
-            }
 
             try
             {
                 var record = _recordService.GetRecord(
-                    selectedRecord.Id,
-                    AppState.CurrentClientId);
+                    SelectedRecord.Id,
+                    _clientId);
 
                 if (record == null)
                 {
@@ -294,99 +296,123 @@ namespace DnevnikNastroeniya.ViewModels
                     return;
                 }
 
-                var window = new AddRecordWindow(record);
-
-                if (Application.Current.MainWindow != null)
-                    window.Owner = Application.Current.MainWindow;
+                var window = new AddRecordWindow(record)
+                {
+                    Owner = Application.Current.MainWindow
+                };
 
                 if (window.ShowDialog() == true)
+                {
+                    SelectedRecord = null;
                     LoadData();
+                    LoadStatistics();
+                }
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Не удалось открыть запись для редактирования:\n" + ex.Message,
+                    "Не удалось открыть запись для редактирования: " + ex.Message,
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
         }
 
-        private void DeleteRecord(Record? selectedRecord)
+        private void DeleteRecord()
         {
-            if (selectedRecord == null)
-            {
-                MessageBox.Show(
-                    "Сначала выберите запись для удаления.",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
+            if (SelectedRecord == null)
                 return;
-            }
 
-            var answer = MessageBox.Show(
+            var result = MessageBox.Show(
                 "Вы действительно хотите удалить выбранную запись?",
                 "Подтверждение удаления",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
-            if (answer != MessageBoxResult.Yes)
+            if (result != MessageBoxResult.Yes)
                 return;
 
             try
             {
-                _recordService.DeleteRecord(
-                    selectedRecord.Id,
-                    AppState.CurrentClientId);
+                int recordId = SelectedRecord.Id;
 
+                _recordService.DeleteRecord(recordId, _clientId);
+
+                SelectedRecord = null;
                 LoadData();
-
-                MessageBox.Show(
-                    "Запись успешно удалена.",
-                    "Успех",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                LoadStatistics();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Не удалось удалить запись:\n" + ex.Message,
+                    "Не удалось удалить запись: " + ex.Message,
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
         }
 
-        private async Task GenerateForecast()
+        private void OpenReferenceData()
         {
-            if (AppState.CurrentClientId <= 0)
-                return;
+            var window = new ReferenceDataWindow
+            {
+                Owner = Application.Current.MainWindow
+            };
 
-            IsForecastLoading = true;
+            window.ShowDialog();
+
+            LoadData();
+        }
+
+        private void LoadLastForecast()
+        {
+            try
+            {
+                using var context = new AppDbContext();
+
+                LastForecast = context.Forecasts
+                    .Include(forecast => forecast.Note)
+                    .Where(forecast =>
+                        forecast.Note != null &&
+                        forecast.Note.IdClient == _clientId)
+                    .OrderByDescending(forecast => forecast.CreationDate)
+                    .FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Не удалось загрузить прогноз: " + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        private async Task GenerateForecastAsync()
+        {
+            if (_clientId <= 0)
+            {
+                MessageBox.Show(
+                    "Не удалось определить текущего пользователя.",
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
 
             try
             {
-                IForecastStrategy forecastService =
-                    new NeuralForecastService();
+                IsForecastLoading = true;
 
-                LastForecast = await forecastService.GenerateForecastAsync(
-                    AppState.CurrentClientId);
+                IForecastStrategy forecastStrategy = new NeuralForecastService();
+
+                LastForecast = await forecastStrategy.GenerateForecastAsync(_clientId);
 
                 MessageBox.Show(
-                    "Прогноз успешно сформирован!",
-                    "Успех",
+                    "Прогноз успешно сформирован.",
+                    "Готово",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
-            }
-            catch (HttpRequestException)
-            {
-                MessageBox.Show(
-                    "Не удалось подключиться к API DeepSeek. " +
-                    "Проверьте интернет-соединение и настройки API.",
-                    "Ошибка API",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
             }
             catch (Exception ex)
             {
@@ -402,23 +428,108 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        private void LoadStatistics()
+        {
+            StatisticsErrorMessage = string.Empty;
+
+            try
+            {
+                if (_clientId <= 0)
+                    return;
+
+                if (StatisticsFromDate.HasValue &&
+                    StatisticsToDate.HasValue &&
+                    StatisticsFromDate.Value.Date > StatisticsToDate.Value.Date)
+                {
+                    StatisticsErrorMessage =
+                        "Начальная дата не может быть позже конечной.";
+                    return;
+                }
+
+                DateTime? from = StatisticsFromDate?.Date;
+                DateTime? to = StatisticsToDate?.Date;
+
+                var dailyStatistics =
+                    _statisticsService.GetDailyMoodStatistics(_clientId, from, to);
+
+                var moodStatistics =
+                    _statisticsService.GetMoodDistribution(_clientId, from, to);
+
+                var factorStatistics =
+                    _statisticsService.GetFactorStatistics(_clientId, from, to);
+
+                DailyMoodSeries = new ISeries[]
+                {
+                    new LineSeries<double>
+                    {
+                        Name = "Среднее настроение",
+                        Values = dailyStatistics
+                            .Select(item => item.AverageMood)
+                            .ToArray()
+                    }
+                };
+
+                DailyMoodXAxes = new[]
+                {
+                    new Axis
+                    {
+                        Labels = dailyStatistics
+                            .Select(item => item.Date.ToString("dd.MM"))
+                            .ToArray()
+                    }
+                };
+
+                MoodDistributionSeries = moodStatistics
+                    .Select(item => (ISeries)new PieSeries<double>
+                    {
+                        Name = item.MoodName,
+                        Values = new[] { (double)item.RecordsCount }
+                    })
+                    .ToArray();
+
+                FactorSeries = new ISeries[]
+                {
+                    new ColumnSeries<double>
+                    {
+                        Name = "Количество записей",
+                        Values = factorStatistics
+                            .Select(item => (double)item.RecordsCount)
+                            .ToArray()
+                    }
+                };
+
+                FactorXAxes = new[]
+                {
+                    new Axis
+                    {
+                        Labels = factorStatistics
+                            .Select(item => item.FactorName)
+                            .ToArray()
+                    }
+                };
+
+                if (!dailyStatistics.Any() &&
+                    !moodStatistics.Any() &&
+                    !factorStatistics.Any())
+                {
+                    StatisticsErrorMessage =
+                        "За выбранный период пока нет данных для статистики.";
+                }
+            }
+            catch (Exception ex)
+            {
+                StatisticsErrorMessage =
+                    "Не удалось загрузить статистику: " + ex.Message;
+            }
+        }
+
         private void Logout()
         {
-            var loginWindow = new LoginWindow();
-
-            Application.Current.MainWindow = loginWindow;
-            loginWindow.Show();
-
-            foreach (Window window in Application.Current.Windows
-                         .Cast<Window>()
-                         .Where(window => window != loginWindow)
-                         .ToList())
-            {
-                window.Close();
-            }
 
             AppState.CurrentClientId = 0;
             AppState.CurrentUserName = string.Empty;
+
+            _navigationService.NavigateToLogin();
         }
     }
 }

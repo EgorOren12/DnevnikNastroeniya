@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DnevnikNastroeniya.Windows"
+        xmlns:helpers="clr-namespace:DnevnikNastroeniya.Helpers"
         mc:Ignorable="d"
                 Title="Регистрация" Height="500" Width="350"
         MinHeight="500" MaxHeight="500"
@@ -22,7 +23,7 @@
             <TextBlock Text="Логин:" 
                        Margin="0,0,0,5" 
                        FontWeight="SemiBold"/>
-            <TextBox x:Name="TxtLogin" 
+            <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" 
                      Height="35" 
                      Padding="5" 
                      FontSize="14" 
@@ -32,7 +33,7 @@
             <TextBlock Text="Пароль:" 
                        Margin="0,0,0,5" 
                        FontWeight="SemiBold"/>
-            <PasswordBox x:Name="TxtPassword" 
+            <PasswordBox helpers:PasswordBoxBehavior.BoundPassword="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                          Height="35" 
                          Padding="5" 
                          FontSize="14" 
@@ -42,7 +43,7 @@
             <TextBlock Text="Повтор пароля:" 
                        Margin="0,0,0,5" 
                        FontWeight="SemiBold"/>
-            <PasswordBox x:Name="TxtPassword2" 
+            <PasswordBox helpers:PasswordBoxBehavior.BoundPassword="{Binding RepeatPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                          Height="35" 
                          Padding="5" 
                          FontSize="14" 
@@ -52,7 +53,7 @@
             <TextBlock Text="ФИО:" 
                        Margin="0,0,0,5" 
                        FontWeight="SemiBold"/>
-            <TextBox x:Name="TxtFOI" 
+            <TextBox Text="{Binding FIO, UpdateSourceTrigger=PropertyChanged}" 
                      Height="35" 
                      Padding="5" 
                      FontSize="14" 
@@ -60,8 +61,8 @@
                      Margin="0,0,0,25"/>
 
             <Button x:Name="BtnRegister" 
-                    Click="BtnRegister_Click"
-                    Content="Зарегистриров"
+                    Command="{Binding RegisterCommand}"
+                    Content="Зарегистрироваться"
                     Height="40" 
                     FontSize="16" 
                     Background="#9ed883" 
@@ -79,17 +80,16 @@
                            Grid.Column="0" 
                            HorizontalAlignment="Right"/>
 
-                <TextBlock Name="EnterText"
-                    Text="Войдите"
-                           Grid.Column="1" 
-                           MouseLeftButtonDown="TextBlock_MouseLeftButtonDown"
-                           HorizontalAlignment="Left"
-                           Foreground="#6aa84d" 
-                           TextDecorations="Underline" 
-                           FontWeight="Bold"
-                           MouseEnter="EnterText_MouseEnter"
-                           MouseLeave="EnterText_MouseLeave"
-                           />
+                <Button Content="Войдите"
+                        Grid.Column="1"
+                        Command="{Binding BackToLoginCommand}"
+                        HorizontalAlignment="Left"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#6aa84d"
+                        FontWeight="Bold"
+                        Cursor="Hand"
+                        Padding="0"/>
             </Grid>
 
         </StackPanel>
