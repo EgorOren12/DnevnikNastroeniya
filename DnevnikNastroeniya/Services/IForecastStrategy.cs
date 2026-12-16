@@ -3,7 +3,7 @@ using DnevnikNastroeniya.Models;
 
 namespace DnevnikNastroeniya.Services
 {
-    internal interface IForecastStrategy
+    public interface IForecastStrategy
     {
         Task<Forecast> GenerateForecastAsync(int clientId);
     }

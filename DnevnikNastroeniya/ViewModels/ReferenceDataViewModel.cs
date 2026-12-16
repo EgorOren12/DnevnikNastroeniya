@@ -179,7 +179,7 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Не удалось загрузить справочники: " + ex.Message;
+                ErrorMessage = "Не удалось загрузить справочники: " + InputValidator.GetSafeErrorMessage(ex);
             }
         }
 
@@ -364,7 +364,7 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                ErrorMessage = ex.Message;
+                ErrorMessage = InputValidator.GetSafeErrorMessage(ex);
             }
         }
     }

@@ -52,6 +52,12 @@ namespace DnevnikNastroeniya
         {
             services.AddSingleton<IAuthenticationService, AuthenticationService>();
             services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IUserPreferencesService, UserPreferencesService>();
+            services.AddTransient<IRecordService, RecordService>();
+            services.AddTransient<IStatisticsService, StatisticsService>();
+            services.AddTransient<IReferenceDataService, ReferenceDataService>();
+            services.AddTransient<IForecastStrategy, NeuralForecastService>();
+            services.AddTransient<IForecastService, ForecastService>();
 
             services.AddTransient<LoginViewModel>();
             services.AddTransient<RegistrationViewModel>();

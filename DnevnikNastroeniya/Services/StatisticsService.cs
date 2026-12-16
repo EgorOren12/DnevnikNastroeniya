@@ -8,7 +8,7 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Services
 {
-    public class StatisticsService
+    public class StatisticsService : IStatisticsService
     {
         public List<DailyMoodStatistic> GetDailyMoodStatistics(
             int clientId,

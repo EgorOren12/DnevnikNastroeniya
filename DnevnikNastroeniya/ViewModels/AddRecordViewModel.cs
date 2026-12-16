@@ -10,7 +10,7 @@ namespace DnevnikNastroeniya.ViewModels
 {
     public class AddRecordViewModel : ViewModelBase
     {
-        private readonly RecordService _recordService = new();
+        private readonly IRecordService _recordService;
         private readonly int _clientId;
         private readonly Record? _recordToEdit;
 
@@ -81,8 +81,9 @@ namespace DnevnikNastroeniya.ViewModels
 
         public event Action<bool>? CloseRequested;
 
-        public AddRecordViewModel(Record? recordToEdit = null)
+        public AddRecordViewModel(IRecordService recordService, Record? recordToEdit = null)
         {
+            _recordService = recordService ?? throw new ArgumentNullException(nameof(recordService));
             _clientId = AppState.CurrentClientId;
             _recordToEdit = recordToEdit;
 
@@ -122,7 +123,8 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Не удалось загрузить справочники: " + ex.Message;
+                ErrorMessage = "Не удалось загрузить справочники: " +
+                    InputValidator.GetSafeErrorMessage(ex);
             }
         }
 
@@ -185,6 +187,12 @@ namespace DnevnikNastroeniya.ViewModels
                 return;
             }
 
+            if ((Comment ?? string.Empty).Length > 2000)
+            {
+                ErrorMessage = "Комментарий не должен превышать 2000 символов.";
+                return;
+            }
+
             if (!int.TryParse(MoodLevel, out int moodLevel))
             {
                 ErrorMessage = "Укажите числовой уровень настроения";
@@ -236,7 +244,8 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Не удалось сохранить запись: " + ex.Message;
+                ErrorMessage = "Не удалось сохранить запись: " +
+                    InputValidator.GetSafeErrorMessage(ex);
             }
         }
     }

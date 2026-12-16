@@ -21,9 +21,13 @@ namespace DnevnikNastroeniya.ViewModels
     public class MainWindowViewModel : ViewModelBase
     {
         private readonly int _clientId;
-        private readonly RecordService _recordService = new();
-        private readonly StatisticsService _statisticsService = new();
+        private readonly IRecordService _recordService;
+        private readonly IStatisticsService _statisticsService;
+        private readonly IForecastService _forecastService;
+        private readonly IUserPreferencesService _preferencesService;
+        private readonly IReferenceDataService _referenceDataService;
         private readonly INavigationService _navigationService;
+        private bool _isRestoringPreferences;
 
         private string _userName = string.Empty;
         private string _lastRecordText = "Записей пока нет.";
@@ -59,7 +63,10 @@ namespace DnevnikNastroeniya.ViewModels
             set
             {
                 if (SetProperty(ref _searchText, value))
+                {
                     ApplyFilter();
+                    SavePreferences();
+                }
             }
         }
 
@@ -137,13 +144,20 @@ namespace DnevnikNastroeniya.ViewModels
         public DateTime? StatisticsFromDate
         {
             get => _statisticsFromDate;
-            set => SetProperty(ref _statisticsFromDate, value);
+            set { if (SetProperty(ref _statisticsFromDate, value)) SavePreferences(); }
         }
 
         public DateTime? StatisticsToDate
         {
             get => _statisticsToDate;
-            set => SetProperty(ref _statisticsToDate, value);
+            set { if (SetProperty(ref _statisticsToDate, value)) SavePreferences(); }
+        }
+
+        private int _selectedTabIndex;
+        public int SelectedTabIndex
+        {
+            get => _selectedTabIndex;
+            set { if (SetProperty(ref _selectedTabIndex, value)) SavePreferences(); }
         }
 
         private ISeries[] _dailyMoodSeries = Array.Empty<ISeries>();
@@ -224,7 +238,7 @@ namespace DnevnikNastroeniya.ViewModels
         public int ForecastPeriodDays
         {
             get => _forecastPeriodDays;
-            set => SetProperty(ref _forecastPeriodDays, value);
+            set { if (SetProperty(ref _forecastPeriodDays, Math.Clamp(value, 1, 90))) SavePreferences(); }
         }
 
         public string PeriodForecastText
@@ -248,12 +262,24 @@ namespace DnevnikNastroeniya.ViewModels
         public ICommand LogoutCommand { get; }
         public ICommand OpenReferenceDataCommand { get; }
 
-        public MainWindowViewModel(INavigationService navigationService)
+        public MainWindowViewModel(
+            INavigationService navigationService,
+            IRecordService recordService,
+            IStatisticsService statisticsService,
+            IForecastService forecastService,
+            IUserPreferencesService preferencesService,
+            IReferenceDataService referenceDataService)
         {
             _navigationService = navigationService;
+            _recordService = recordService;
+            _statisticsService = statisticsService;
+            _forecastService = forecastService;
+            _preferencesService = preferencesService;
+            _referenceDataService = referenceDataService;
 
             _clientId = AppState.CurrentClientId;
             UserName = AppState.CurrentUserName;
+            RestorePreferences();
 
             AddRecordCommand = new RelayCommand(_ => AddRecord());
             EditRecordCommand = new RelayCommand(
@@ -284,6 +310,46 @@ namespace DnevnikNastroeniya.ViewModels
             LoadData();
             LoadLastForecast();
             LoadStatistics();
+        }
+
+        private void RestorePreferences()
+        {
+            _isRestoringPreferences = true;
+            try
+            {
+                var preferences = _preferencesService.Load(_clientId);
+                _searchText = preferences.SearchText ?? string.Empty;
+                _statisticsFromDate = preferences.StatisticsFromDate;
+                _statisticsToDate = preferences.StatisticsToDate;
+                _selectedTabIndex = Math.Clamp(preferences.SelectedTabIndex, 0, 3);
+                _forecastPeriodDays = Math.Clamp(preferences.ForecastPeriodDays, 1, 90);
+                OnPropertyChanged(nameof(SearchText));
+                OnPropertyChanged(nameof(StatisticsFromDate));
+                OnPropertyChanged(nameof(StatisticsToDate));
+                OnPropertyChanged(nameof(SelectedTabIndex));
+                OnPropertyChanged(nameof(ForecastPeriodDays));
+            }
+            finally { _isRestoringPreferences = false; }
+        }
+
+        private void SavePreferences()
+        {
+            if (_isRestoringPreferences || _clientId <= 0) return;
+            try
+            {
+                _preferencesService.Save(_clientId, new UserPreferences
+                {
+                    SearchText = SearchText,
+                    StatisticsFromDate = StatisticsFromDate,
+                    StatisticsToDate = StatisticsToDate,
+                    SelectedTabIndex = SelectedTabIndex,
+                    ForecastPeriodDays = ForecastPeriodDays
+                });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Локальные настройки необязательны: сбой их записи не должен ломать дневник.
+            }
         }
 
         private void LoadData()
@@ -342,7 +408,7 @@ namespace DnevnikNastroeniya.ViewModels
 
         private void AddRecord()
         {
-            var window = new AddRecordWindow
+            var window = new AddRecordWindow(_recordService)
             {
                 Owner = Application.Current.MainWindow
             };
@@ -377,7 +443,7 @@ namespace DnevnikNastroeniya.ViewModels
                     return;
                 }
 
-                var window = new AddRecordWindow(record)
+                var window = new AddRecordWindow(_recordService, record)
                 {
                     Owner = Application.Current.MainWindow
                 };
@@ -435,7 +501,7 @@ namespace DnevnikNastroeniya.ViewModels
 
         private void OpenReferenceData()
         {
-            var window = new ReferenceDataWindow
+            var window = new ReferenceDataWindow(_referenceDataService)
             {
                 Owner = Application.Current.MainWindow
             };
@@ -449,15 +515,7 @@ namespace DnevnikNastroeniya.ViewModels
         {
             try
             {
-                using var context = new AppDbContext();
-
-                LastForecast = context.Forecasts
-                    .Include(forecast => forecast.Note)
-                    .Where(forecast =>
-                        forecast.Note != null &&
-                        forecast.Note.IdClient == _clientId)
-                    .OrderByDescending(forecast => forecast.CreationDate)
-                    .FirstOrDefault();
+                LastForecast = _forecastService.GetLatest(_clientId);
             }
             catch (Exception ex)
             {
@@ -485,9 +543,7 @@ namespace DnevnikNastroeniya.ViewModels
             {
                 IsForecastLoading = true;
 
-                IForecastStrategy forecastStrategy = new NeuralForecastService();
-
-                LastForecast = await forecastStrategy.GenerateForecastAsync(_clientId);
+                LastForecast = await _forecastService.GenerateAsync(_clientId);
 
                 MessageBox.Show(
                     "Прогноз успешно сформирован.",

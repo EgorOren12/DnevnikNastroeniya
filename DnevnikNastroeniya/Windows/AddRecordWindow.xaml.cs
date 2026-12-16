@@ -2,6 +2,7 @@
 using DnevnikNastroeniya.Data;
 using DnevnikNastroeniya.Helpers;
 using DnevnikNastroeniya.Models;
+using DnevnikNastroeniya.Services;
 using DnevnikNastroeniya.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -23,11 +24,11 @@ namespace DnevnikNastroeniya.Windows
     public partial class AddRecordWindow : Window
     {
 
-        public AddRecordWindow(Record? recordToEdit = null)
+        public AddRecordWindow(IRecordService recordService, Record? recordToEdit = null)
         {
             InitializeComponent();
 
-            var viewModel = new AddRecordViewModel(recordToEdit);
+            var viewModel = new AddRecordViewModel(recordService, recordToEdit);
 
             viewModel.CloseRequested += success =>
             {

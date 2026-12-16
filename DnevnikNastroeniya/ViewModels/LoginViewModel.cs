@@ -1,8 +1,9 @@
-﻿using System;
-using System.Windows.Input;
-using DnevnikNastroeniya.Helpers;
+﻿using DnevnikNastroeniya.Helpers;
 using DnevnikNastroeniya.Services;
+using System;
+using System.IO;
 using System.Windows;
+using System.Windows.Input;
 
 namespace DnevnikNastroeniya.ViewModels
 {
@@ -10,6 +11,7 @@ namespace DnevnikNastroeniya.ViewModels
     {
         private readonly IAuthenticationService _authenticationService;
         private readonly INavigationService _navigationService;
+        private readonly IUserPreferencesService _preferencesService;
 
         private string _login = string.Empty;
         private string _password = string.Empty;
@@ -18,17 +20,20 @@ namespace DnevnikNastroeniya.ViewModels
 
         public LoginViewModel(
             IAuthenticationService authenticationService,
-            INavigationService navigationService)
+            INavigationService navigationService,
+            IUserPreferencesService preferencesService)
         {
             _authenticationService = authenticationService;
             _navigationService = navigationService;
+            _preferencesService = preferencesService;
+            Login = _preferencesService.LoadLastLogin();
 
             LoginCommand = new RelayCommand(
                 _ => LoginUser(),
                 _ => !IsLoading);
 
             OpenRegistrationCommand = new RelayCommand(
-                _ => _navigationService.NavigateToRegistration(),
+                _ => OpenRegistration(),
                 _ => !IsLoading);
         }
 
@@ -63,25 +68,38 @@ namespace DnevnikNastroeniya.ViewModels
         public ICommand LoginCommand { get; }
         public ICommand OpenRegistrationCommand { get; }
 
+
+        private void ShowError(string message)
+        {
+            ErrorMessage = message;
+            MessageBox.Show(message, "Ошибка авторизации", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        private void OpenRegistration()
+        {
+            try
+            {
+                _navigationService.NavigateToRegistration();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Не удалось открыть окно регистрации: " + InputValidator.GetSafeErrorMessage(ex),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void LoginUser()
         {
+            ErrorMessage = string.Empty;
             if (string.IsNullOrWhiteSpace(Login))
             {
-                MessageBox.Show(
-                    "Введите логин.",
-                    "Ошибка авторизации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowError("Введите логин.");
                 return;
             }
-
             if (string.IsNullOrWhiteSpace(Password))
             {
-                MessageBox.Show(
-                    "Введите пароль.",
-                    "Ошибка авторизации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowError("Введите пароль.");
                 return;
             }
 
@@ -93,13 +111,12 @@ namespace DnevnikNastroeniya.ViewModels
 
                 if (client == null)
                 {
-                    MessageBox.Show(
-                        "Неверный логин или пароль.",
-                        "Ошибка авторизации",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    ShowError("Неверный логин или пароль.");
                     return;
                 }
+
+                try { _preferencesService.SaveLastLogin(Login.Trim()); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* Не блокируем вход из-за локальных настроек. */ }
 
                 AppState.CurrentClientId = client.Id;
                 AppState.CurrentUserName = client.FIO;
@@ -114,11 +131,8 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Не удалось выполнить авторизацию.\n\n{ex.Message}",
-                    "Ошибка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                ShowError("Не удалось выполнить авторизацию: " +
+                    InputValidator.GetSafeErrorMessage(ex));
             }
             finally
             {
@@ -126,4 +140,5 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
     }
+
 }

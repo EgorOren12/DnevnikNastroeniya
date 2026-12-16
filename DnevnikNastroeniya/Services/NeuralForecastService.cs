@@ -10,11 +10,11 @@ using DnevnikNastroeniya.Models.Api;
 
 namespace DnevnikNastroeniya.Services
 {
-    internal class NeuralForecastService : IForecastStrategy
+    public class NeuralForecastService : IForecastStrategy
     {
         private readonly AppDbContext _context;
         private readonly HttpClient _httpClient;
-        private readonly string _apiKey = "sk-0b3b742bfe334abb89dd2dadb483cf61"; 
+        private readonly string _apiKey = "sk-0b3b742bfe334abb89dd2dadb483cf61";
 
         public NeuralForecastService()
         {

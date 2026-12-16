@@ -6,8 +6,8 @@
         xmlns:local="clr-namespace:DnevnikNastroeniya.Windows"
         xmlns:helpers="clr-namespace:DnevnikNastroeniya.Helpers"
         mc:Ignorable="d"
-                Title="Регистрация" Height="500" Width="350"
-        MinHeight="500" MaxHeight="500"
+                Title="Регистрация" Height="540" Width="350"
+        MinHeight="540" MaxHeight="540"
         MinWidth="350" MaxWidth="350"
         >
     <Grid Margin="20">
@@ -60,13 +60,24 @@
                      VerticalContentAlignment="Center" 
                      Margin="0,0,0,25"/>
 
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,8" />
+
+            <TextBlock Text="{Binding StatusMessage}"
+                       Foreground="Green"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,8" />
+
             <Button x:Name="BtnRegister" 
                     Command="{Binding RegisterCommand}"
                     Content="Зарегистрироваться"
                     Height="40" 
                     FontSize="16" 
                     Background="#9ed883" 
-                    Foreground="White">
+                    Foreground="White"
+                    IsDefault="True">
 
             </Button>
 

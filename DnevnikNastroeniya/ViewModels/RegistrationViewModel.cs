@@ -84,55 +84,34 @@ namespace DnevnikNastroeniya.ViewModels
         public ICommand RegisterCommand { get; }
         public ICommand BackToLoginCommand { get; }
 
+
+        private void ShowError(string message)
+        {
+            ErrorMessage = message;
+            MessageBox.Show(message, "Ошибка регистрации", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
         private void RegisterUser()
         {
-            if (string.IsNullOrWhiteSpace(Login))
-            {
-                MessageBox.Show(
-                    "Введите логин.",
-                    "Ошибка регистрации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
-            }
+            ErrorMessage = string.Empty;
+            StatusMessage = string.Empty;
 
-            if (string.IsNullOrWhiteSpace(Password))
+            string validationError = InputValidator.ValidateAccount(Login, Password, FIO);
+            if (!string.IsNullOrEmpty(validationError))
             {
-                MessageBox.Show(
-                    "Введите пароль.",
-                    "Ошибка регистрации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowError(validationError);
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(RepeatPassword))
             {
-                MessageBox.Show(
-                    "Повторите пароль.",
-                    "Ошибка регистрации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowError("Повторите пароль.");
                 return;
             }
 
             if (Password != RepeatPassword)
             {
-                MessageBox.Show(
-                    "Введённые пароли не совпадают.",
-                    "Ошибка регистрации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(FIO))
-            {
-                MessageBox.Show(
-                    "Введите ФИО.",
-                    "Ошибка регистрации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowError("Введённые пароли не совпадают.");
                 return;
             }
 
@@ -152,11 +131,8 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Не удалось зарегистрировать пользователя.\n\n{ex.Message}",
-                    "Ошибка регистрации",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                ShowError("Не удалось зарегистрировать пользователя: " +
+                    InputValidator.GetSafeErrorMessage(ex));
             }
             finally
             {
@@ -164,4 +140,5 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
     }
+
 }

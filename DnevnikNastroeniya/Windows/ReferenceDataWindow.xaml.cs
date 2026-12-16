@@ -6,12 +6,9 @@ namespace DnevnikNastroeniya.Windows
 {
     public partial class ReferenceDataWindow : Window
     {
-        public ReferenceDataWindow()
+        public ReferenceDataWindow(IReferenceDataService service)
         {
             InitializeComponent();
-
-            IReferenceDataService service = new ReferenceDataService();
-
             DataContext = new ReferenceDataViewModel(service);
         }
     }

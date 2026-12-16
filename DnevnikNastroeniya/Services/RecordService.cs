@@ -7,7 +7,7 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Services
 {
-    public class RecordService
+    public class RecordService : IRecordService
     {
         public List<Record> GetRecords(int clientId)
         {
@@ -71,7 +71,15 @@ namespace DnevnikNastroeniya.Services
         {
             ArgumentNullException.ThrowIfNull(record);
 
+            ValidateRecord(record);
             using var context = new AppDbContext();
+
+            bool clientExists = context.Clients.Any(client => client.Id == record.IdClient);
+            if (!clientExists) throw new InvalidOperationException("Пользователь не найден. Повторно войдите в приложение.");
+            var scale = context.Mood_Scales.FirstOrDefault(item => item.Id == record.IdScale);
+            if (scale == null) throw new InvalidOperationException("Выбранная шкала настроения больше не существует.");
+            if (record.Mood_Level < scale.Min_Value || record.Mood_Level > scale.Max_Value)
+                throw new ArgumentOutOfRangeException(nameof(record), $"Уровень настроения должен быть от {scale.Min_Value} до {scale.Max_Value}.");
 
             record.Id = 0;
 
@@ -103,7 +111,13 @@ namespace DnevnikNastroeniya.Services
         {
             ArgumentNullException.ThrowIfNull(updatedRecord);
 
+            ValidateRecord(updatedRecord);
             using var context = new AppDbContext();
+
+            var scale = context.Mood_Scales.FirstOrDefault(item => item.Id == updatedRecord.IdScale);
+            if (scale == null) throw new InvalidOperationException("Выбранная шкала настроения больше не существует.");
+            if (updatedRecord.Mood_Level < scale.Min_Value || updatedRecord.Mood_Level > scale.Max_Value)
+                throw new ArgumentOutOfRangeException(nameof(updatedRecord), $"Уровень настроения должен быть от {scale.Min_Value} до {scale.Max_Value}.");
 
             var existingRecord = context.Records
                 .Include(record => record.Tags)
@@ -173,5 +187,21 @@ namespace DnevnikNastroeniya.Services
             context.Records.Remove(record);
             context.SaveChanges();
         }
+
+        private static void ValidateRecord(Record record)
+        {
+            if (record.IdClient <= 0)
+                throw new ArgumentException("Не определён пользователь записи.");
+            if (record.IdScale <= 0)
+                throw new ArgumentException("Не выбрана шкала настроения.");
+            if (record.CreationDate == default || record.CreationDate.Date > DateTime.Today)
+                throw new ArgumentException("Дата записи указана некорректно: нельзя указать будущую дату.");
+            if ((record.Comment ?? string.Empty).Length > 2000)
+                throw new ArgumentException("Комментарий не должен превышать 2000 символов.");
+            if (record.Tags == null || record.Factor_Types == null)
+                throw new ArgumentException("Список тегов или факторов имеет некорректное значение.");
+        }
+
     }
+
 }

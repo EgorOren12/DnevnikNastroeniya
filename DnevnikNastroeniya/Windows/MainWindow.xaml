@@ -92,6 +92,7 @@
         </Border>
 
         <TabControl Grid.Row="1"
+                    SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
                     Margin="10"
                     Background="White"
                     BorderBrush="#DCDDE1">
