@@ -7,8 +7,14 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Services
 {
+    /// <summary>
+    /// Добавляет, изменяет, удаляет и загружает дневниковые записи пользователя
+    /// </summary>
     public class RecordService : IRecordService
     {
+        /// <summary>
+        /// Выполняет операцию: get records
+        /// </summary>
         public List<Record> GetRecords(int clientId)
         {
             using var context = new AppDbContext();
@@ -24,6 +30,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get record
+        /// </summary>
         public Record? GetRecord(int recordId, int clientId)
         {
             using var context = new AppDbContext();
@@ -37,6 +46,9 @@ namespace DnevnikNastroeniya.Services
                     record.IdClient == clientId);
         }
 
+        /// <summary>
+        /// Выполняет операцию: get mood scales
+        /// </summary>
         public List<Mood_Scale> GetMoodScales()
         {
             using var context = new AppDbContext();
@@ -47,6 +59,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get tags
+        /// </summary>
         public List<Tag> GetTags()
         {
             using var context = new AppDbContext();
@@ -57,6 +72,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get factors
+        /// </summary>
         public List<Factor_Type> GetFactors()
         {
             using var context = new AppDbContext();
@@ -67,6 +85,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: add record
+        /// </summary>
         public void AddRecord(Record record)
         {
             ArgumentNullException.ThrowIfNull(record);
@@ -107,6 +128,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Выполняет операцию: update record
+        /// </summary>
         public void UpdateRecord(Record updatedRecord, int clientId)
         {
             ArgumentNullException.ThrowIfNull(updatedRecord);
@@ -169,6 +193,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Выполняет операцию: delete record
+        /// </summary>
         public void DeleteRecord(int recordId, int clientId)
         {
             using var context = new AppDbContext();
@@ -188,6 +215,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Проверяет заполнение и корректность данных дневниковой записи
+        /// </summary>
         private static void ValidateRecord(Record record)
         {
             if (record.IdClient <= 0)

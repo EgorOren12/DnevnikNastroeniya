@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace DnevnikNastroeniya.Helpers
 {
+    /// <summary>
+    /// Проверяет введённые пользователем данные перед выполнением операций
+    /// </summary>
     public static class InputValidator
     {
         public static string ValidateAccount(string login, string password, string fio)
@@ -23,6 +26,9 @@ namespace DnevnikNastroeniya.Helpers
             return string.Empty;
         }
 
+        /// <summary>
+        /// Преобразует техническую ошибку в понятное пользователю сообщение
+        /// </summary>
         public static string GetSafeErrorMessage(Exception exception)
         {
             if (exception is ArgumentException || exception is InvalidOperationException)

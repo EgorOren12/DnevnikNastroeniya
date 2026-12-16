@@ -76,7 +76,11 @@
                     <Button Content="Справочники"
                             Command="{Binding OpenReferenceDataCommand}"
                             Padding="12,7"
-                            Margin="10,0,15,0"/>
+                            Margin="10,0,8,0"/>
+                    <Button Content="О программе"
+                            Command="{Binding ShowAboutCommand}"
+                            Padding="12,7"
+                            Margin="0,0,15,0"/>
                     <TextBlock Text="{Binding UserName, StringFormat={}{0} | }"
                                Foreground="#BDC3C7"
                                VerticalAlignment="Center"

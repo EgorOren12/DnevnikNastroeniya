@@ -4,6 +4,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Models.Statistics
 {
+    /// <summary>
+    /// Хранит статистику изменения настроения по дням
+    /// </summary>
     public class DailyMoodStatistic
     {
         public DateTime Date { get; set; }

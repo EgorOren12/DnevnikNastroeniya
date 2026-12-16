@@ -4,12 +4,24 @@ using System.Text.Json;
 
 namespace DnevnikNastroeniya.Services;
 
+/// <summary>
+/// Сохраняет и восстанавливает пользовательские настройки между запусками приложения
+/// </summary>
 public sealed class UserPreferencesService : IUserPreferencesService
 {
+    /// <summary>
+    /// Объединяет данные или результаты нескольких операций
+    /// </summary>
     private readonly string _directory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DnevnikNastroeniya");
+    /// <summary>
+    /// Выполняет операцию: new
+    /// </summary>
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
+    /// <summary>
+    /// Загружает сохранённые данные
+    /// </summary>
     public UserPreferences Load(int clientId)
     {
         if (clientId <= 0) return new UserPreferences();
@@ -25,6 +37,9 @@ public sealed class UserPreferencesService : IUserPreferencesService
         }
     }
 
+    /// <summary>
+    /// Сохраняет текущие данные
+    /// </summary>
     public void Save(int clientId, UserPreferences preferences)
     {
         if (clientId <= 0) return;
@@ -36,6 +51,9 @@ public sealed class UserPreferencesService : IUserPreferencesService
         File.Move(temp, path, true);
     }
 
+    /// <summary>
+    /// Выполняет операцию: load last login
+    /// </summary>
     public string LoadLastLogin()
     {
         try
@@ -49,6 +67,9 @@ public sealed class UserPreferencesService : IUserPreferencesService
         }
     }
 
+    /// <summary>
+    /// Выполняет операцию: save last login
+    /// </summary>
     public void SaveLastLogin(string login)
     {
         Directory.CreateDirectory(_directory);
@@ -58,5 +79,8 @@ public sealed class UserPreferencesService : IUserPreferencesService
         File.Move(temp, path, true);
     }
 
+    /// <summary>
+    /// Возвращает путь к каталогу пользовательских данных
+    /// </summary>
     private string GetUserPath(int clientId) => Path.Combine(_directory, $"user-{clientId}.json");
 }

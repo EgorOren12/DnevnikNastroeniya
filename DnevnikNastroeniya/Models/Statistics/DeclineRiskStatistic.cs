@@ -4,6 +4,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Models.Statistics
 {
+    /// <summary>
+    /// Хранит рассчитанную вероятность эмоционального спада
+    /// </summary>
     public class DeclineRiskStatistic
     {
         public int ProbabilityPercent { get; set; }

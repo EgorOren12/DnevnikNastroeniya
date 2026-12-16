@@ -18,6 +18,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DnevnikNastroeniya.ViewModels
 {
+    /// <summary>
+    /// Управляет данными главного окна, статистикой, прогнозами и пользовательскими настройками
+    /// </summary>
     public class MainWindowViewModel : ViewModelBase
     {
         private readonly int _clientId;
@@ -80,6 +83,9 @@ namespace DnevnikNastroeniya.ViewModels
         public string StatisticsRecordsCount
         {
             get => _statisticsRecordsCount;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _statisticsRecordsCount, value);
         }
 
@@ -87,11 +93,20 @@ namespace DnevnikNastroeniya.ViewModels
         public string StatisticsAverageMood
         {
             get => _statisticsAverageMood;
+            /// 
+            /// <summary>Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _statisticsAverageMood, value);
         }
 
+        /// 
+        /// <summary>Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<Record> Records { get; } = new();
 
+        /// <summary>
+        /// Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<Record> FilteredRecords { get; } = new();
 
         public Record? SelectedRecord
@@ -165,6 +180,9 @@ namespace DnevnikNastroeniya.ViewModels
         public ISeries[] DailyMoodSeries
         {
             get => _dailyMoodSeries;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _dailyMoodSeries, value);
         }
 
@@ -173,6 +191,9 @@ namespace DnevnikNastroeniya.ViewModels
         public Axis[] DailyMoodXAxes
         {
             get => _dailyMoodXAxes;
+            /// 
+            /// <summary>Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _dailyMoodXAxes, value);
         }
 
@@ -181,6 +202,9 @@ namespace DnevnikNastroeniya.ViewModels
         public ISeries[] MoodDistributionSeries
         {
             get => _moodDistributionSeries;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _moodDistributionSeries, value);
         }
 
@@ -189,6 +213,9 @@ namespace DnevnikNastroeniya.ViewModels
         public ISeries[] FactorSeries
         {
             get => _factorSeries;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _factorSeries, value);
         }
 
@@ -197,6 +224,9 @@ namespace DnevnikNastroeniya.ViewModels
         public Axis[] FactorXAxes
         {
             get => _factorXAxes;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _factorXAxes, value);
         }
 
@@ -204,6 +234,9 @@ namespace DnevnikNastroeniya.ViewModels
         public ISeries[] FactorAverageMoodSeries
         {
             get => _factorAverageMoodSeries;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _factorAverageMoodSeries, value);
         }
 
@@ -211,6 +244,9 @@ namespace DnevnikNastroeniya.ViewModels
         public Axis[] FactorAverageMoodXAxes
         {
             get => _factorAverageMoodXAxes;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _factorAverageMoodXAxes, value);
         }
 
@@ -218,6 +254,9 @@ namespace DnevnikNastroeniya.ViewModels
         public ISeries[] TagSeries
         {
             get => _tagSeries;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _tagSeries, value);
         }
 
@@ -225,6 +264,9 @@ namespace DnevnikNastroeniya.ViewModels
         public Axis[] TagXAxes
         {
             get => _tagXAxes;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _tagXAxes, value);
         }
 
@@ -244,24 +286,37 @@ namespace DnevnikNastroeniya.ViewModels
         public string PeriodForecastText
         {
             get => _periodForecastText;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _periodForecastText, value);
         }
 
         public string DeclineRiskText
         {
             get => _declineRiskText;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _declineRiskText, value);
         }
 
         public string RecommendationsText
         {
             get => _recommendationsText;
+            /// <summary>
+            /// Обновляет значение свойства и уведомляет интерфейс, если значение изменилось
+            /// </summary>
             private set => SetProperty(ref _recommendationsText, value);
         }
 
         public ICommand LogoutCommand { get; }
         public ICommand OpenReferenceDataCommand { get; }
+        public ICommand ShowAboutCommand { get; }
 
+        /// <summary>
+        /// Управляет данными главного окна, статистикой, прогнозами и пользовательскими настройками
+        /// </summary>
         public MainWindowViewModel(
             INavigationService navigationService,
             IRecordService recordService,
@@ -306,12 +361,16 @@ namespace DnevnikNastroeniya.ViewModels
             LogoutCommand = new RelayCommand(_ => Logout());
 
             OpenReferenceDataCommand = new RelayCommand(_ => OpenReferenceData());
+            ShowAboutCommand = new RelayCommand(_ => _navigationService.ShowAbout());
 
             LoadData();
             LoadLastForecast();
             LoadStatistics();
         }
 
+        /// <summary>
+        /// Восстанавливает настройки, сохранённые при предыдущем запуске
+        /// </summary>
         private void RestorePreferences()
         {
             _isRestoringPreferences = true;
@@ -332,6 +391,9 @@ namespace DnevnikNastroeniya.ViewModels
             finally { _isRestoringPreferences = false; }
         }
 
+        /// <summary>
+        /// Сохраняет текущие настройки пользователя
+        /// </summary>
         private void SavePreferences()
         {
             if (_isRestoringPreferences || _clientId <= 0) return;
@@ -348,10 +410,12 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Локальные настройки необязательны: сбой их записи не должен ломать дневник.
             }
         }
 
+        /// <summary>
+        /// Загружает данные, необходимые для отображения окна
+        /// </summary>
         private void LoadData()
         {
             try
@@ -380,6 +444,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Применяет выбранные условия фильтрации к списку записей
+        /// </summary>
         private void ApplyFilter()
         {
             FilteredRecords.Clear();
@@ -406,6 +473,9 @@ namespace DnevnikNastroeniya.ViewModels
                 FilteredRecords.Add(record);
         }
 
+        /// <summary>
+        /// Выполняет операцию: add record
+        /// </summary>
         private void AddRecord()
         {
             var window = new AddRecordWindow(_recordService)
@@ -420,6 +490,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Сохраняет изменения выбранной дневниковой записи
+        /// </summary>
         private void EditRecord()
         {
             if (SelectedRecord == null)
@@ -465,6 +538,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Выполняет операцию: delete record
+        /// </summary>
         private void DeleteRecord()
         {
             if (SelectedRecord == null)
@@ -499,6 +575,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Открывает окно управления справочниками
+        /// </summary>
         private void OpenReferenceData()
         {
             var window = new ReferenceDataWindow(_referenceDataService)
@@ -511,6 +590,9 @@ namespace DnevnikNastroeniya.ViewModels
             LoadData();
         }
 
+        /// <summary>
+        /// Загружает последний сохранённый прогноз пользователя
+        /// </summary>
         private void LoadLastForecast()
         {
             try
@@ -527,6 +609,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Отправляет записи пользователя в DeepSeek, получает прогноз и сохраняет его в базе данных
+        /// </summary>
         private async Task GenerateForecastAsync()
         {
             if (_clientId <= 0)
@@ -565,6 +650,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Формирует прогноз настроения на выбранный период
+        /// </summary>
         private void GeneratePeriodForecast()
         {
             try
@@ -582,6 +670,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Формирует текстовый отчёт по дневниковым записям и статистике
+        /// </summary>
         private void ExportTextReport()
         {
             try
@@ -610,6 +701,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Загружает статистику настроения за выбранный период
+        /// </summary>
         private void LoadStatistics()
         {
             StatisticsErrorMessage = string.Empty;
@@ -774,6 +868,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Завершает текущий сеанс пользователя
+        /// </summary>
         private void Logout()
         {
 

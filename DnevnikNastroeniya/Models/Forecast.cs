@@ -5,6 +5,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Models
 {
+    /// <summary>
+    /// Хранит результат прогноза настроения пользователя
+    /// </summary>
     public class Forecast
     {
         public int Id { get; set; }

@@ -7,8 +7,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DnevnikNastroeniya.Services
 {
+    /// <summary>
+    /// Управляет справочниками тегов, факторов и шкал настроения
+    /// </summary>
     public class ReferenceDataService : IReferenceDataService
     {
+        /// <summary>
+        /// Выполняет операцию: get tags
+        /// </summary>
         public List<Tag> GetTags()
         {
             using var context = new AppDbContext();
@@ -19,6 +25,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Добавляет новый тег в справочник
+        /// </summary>
         public void AddTag(string name)
         {
             ValidateName(name);
@@ -36,6 +45,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Изменяет название или данные существующего тега
+        /// </summary>
         public void UpdateTag(int id, string name)
         {
             ValidateName(name);
@@ -58,6 +70,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Удаляет тег из справочника
+        /// </summary>
         public void DeleteTag(int id)
         {
             using var context = new AppDbContext();
@@ -75,6 +90,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get mood scales
+        /// </summary>
         public List<Mood_Scale> GetMoodScales()
         {
             using var context = new AppDbContext();
@@ -85,6 +103,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: add mood scale
+        /// </summary>
         public void AddMoodScale(string name, int minValue, int maxValue)
         {
             ValidateName(name);
@@ -106,6 +127,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Выполняет операцию: update mood scale
+        /// </summary>
         public void UpdateMoodScale(
             int id,
             string name,
@@ -137,6 +161,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Выполняет операцию: delete mood scale
+        /// </summary>
         public void DeleteMoodScale(int id)
         {
             using var context = new AppDbContext();
@@ -160,6 +187,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get factors
+        /// </summary>
         public List<Factor_Type> GetFactors()
         {
             using var context = new AppDbContext();
@@ -170,6 +200,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Добавляет новый фактор настроения в справочник
+        /// </summary>
         public void AddFactor(string name)
         {
             ValidateName(name);
@@ -188,6 +221,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Изменяет данные фактора настроения
+        /// </summary>
         public void UpdateFactor(int id, string name)
         {
             ValidateName(name);
@@ -211,6 +247,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Удаляет фактор настроения из справочника
+        /// </summary>
         public void DeleteFactor(int id)
         {
             using var context = new AppDbContext();
@@ -228,6 +267,9 @@ namespace DnevnikNastroeniya.Services
             context.SaveChanges();
         }
 
+        /// <summary>
+        /// Проверяет корректность введённого имени
+        /// </summary>
         private static void ValidateName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -238,6 +280,9 @@ namespace DnevnikNastroeniya.Services
                     "Название не должно превышать 100 символов.");
         }
 
+        /// <summary>
+        /// Проверяет допустимые границы шкалы настроения
+        /// </summary>
         private static void ValidateScaleRange(int minValue, int maxValue)
         {
             if (minValue >= maxValue)

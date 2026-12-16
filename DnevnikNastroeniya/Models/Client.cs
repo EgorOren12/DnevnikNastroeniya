@@ -4,6 +4,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Models
 {
+    /// <summary>
+    /// Хранит данные учётной записи пользователя
+    /// </summary>
     public class Client
     {
         public int Id { get; set; }

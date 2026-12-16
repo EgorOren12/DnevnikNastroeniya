@@ -6,6 +6,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Data
 {
+    /// <summary>
+    /// Настраивает подключение Entity Framework Core к базе данных и описывает связи между таблицами
+    /// </summary>
     internal class AppDbContext : DbContext
     {
         public DbSet<Client> Clients { get; set; }
@@ -20,11 +23,18 @@ namespace DnevnikNastroeniya.Data
 
         public DbSet<Tag> Tags { get; set; }
 
+        /// <summary>
+        /// Настраивает подключение Entity Framework Core к базе данных
+        /// </summary>
+        
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(@"Server=DESKTOP-PRB90QH\SQLEXPRESS;Database=DnevnikNastroeniya4;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
+        /// <summary>
+        /// Настраивает связи и ограничения между сущностями базы данных
+        /// </summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

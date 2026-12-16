@@ -3,8 +3,14 @@ using DnevnikNastroeniya.Helpers;
 using DnevnikNastroeniya.Models;
 using DnevnikNastroeniya.Services;
 
+/// <summary>
+/// Регистрирует пользователей и проверяет их учётные данные при входе
+/// </summary>
 public class AuthenticationService : IAuthenticationService
 {
+    /// <summary>
+    /// Аунтефикация
+    /// </summary>
     public Client? Authenticate(string login, string password)
     {
         if (string.IsNullOrWhiteSpace(login))
@@ -25,6 +31,9 @@ public class AuthenticationService : IAuthenticationService
         return client.Password == enteredHash ? client : null;
     }
 
+    /// <summary>
+    /// Регстрация
+    /// </summary>
     public void Register(string login, string password, string fio)
     {
         string validationError = InputValidator.ValidateAccount(login, password, fio);

@@ -7,6 +7,9 @@ using System.Windows.Input;
 
 namespace DnevnikNastroeniya.ViewModels
 {
+    /// <summary>
+    /// Обрабатывает ввод учётных данных и вход пользователя в приложение
+    /// </summary>
     public class LoginViewModel : ViewModelBase
     {
         private readonly IAuthenticationService _authenticationService;
@@ -18,6 +21,9 @@ namespace DnevnikNastroeniya.ViewModels
         private string _errorMessage = string.Empty;
         private bool _isLoading;
 
+        /// <summary>
+        /// Обрабатывает ввод учётных данных и вход пользователя в приложение
+        /// </summary>
         public LoginViewModel(
             IAuthenticationService authenticationService,
             INavigationService navigationService,
@@ -33,7 +39,7 @@ namespace DnevnikNastroeniya.ViewModels
                 _ => !IsLoading);
 
             OpenRegistrationCommand = new RelayCommand(
-                _ => OpenRegistration(),
+                _ => _navigationService.NavigateToRegistration(),
                 _ => !IsLoading);
         }
 
@@ -68,38 +74,20 @@ namespace DnevnikNastroeniya.ViewModels
         public ICommand LoginCommand { get; }
         public ICommand OpenRegistrationCommand { get; }
 
-
-        private void ShowError(string message)
-        {
-            ErrorMessage = message;
-            MessageBox.Show(message, "Ошибка авторизации", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-
-        private void OpenRegistration()
-        {
-            try
-            {
-                _navigationService.NavigateToRegistration();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Не удалось открыть окно регистрации: " + InputValidator.GetSafeErrorMessage(ex),
-                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
+        /// <summary>
+        /// Проверяет логин и пароль и выполняет вход пользователя
+        /// </summary>
         private void LoginUser()
         {
             ErrorMessage = string.Empty;
             if (string.IsNullOrWhiteSpace(Login))
             {
-                ShowError("Введите логин.");
+                ErrorMessage = "Введите логин.";
                 return;
             }
             if (string.IsNullOrWhiteSpace(Password))
             {
-                ShowError("Введите пароль.");
+                ErrorMessage = "Введите пароль.";
                 return;
             }
 
@@ -111,7 +99,7 @@ namespace DnevnikNastroeniya.ViewModels
 
                 if (client == null)
                 {
-                    ShowError("Неверный логин или пароль.");
+                    ErrorMessage = "Неверный логин или пароль.";
                     return;
                 }
 
@@ -131,8 +119,8 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                ShowError("Не удалось выполнить авторизацию: " +
-                    InputValidator.GetSafeErrorMessage(ex));
+                ErrorMessage = "Не удалось выполнить авторизацию: " +
+                    InputValidator.GetSafeErrorMessage(ex);
             }
             finally
             {

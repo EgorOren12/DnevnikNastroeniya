@@ -9,6 +9,9 @@ using DnevnikNastroeniya.Services;
 
 namespace DnevnikNastroeniya.ViewModels
 {
+    /// <summary>
+    /// Управляет просмотром и изменением справочников приложения
+    /// </summary>
     public class ReferenceDataViewModel : ViewModelBase
     {
         private readonly IReferenceDataService _service;
@@ -26,8 +29,17 @@ namespace DnevnikNastroeniya.ViewModels
         private string _errorMessage = string.Empty;
         private string _statusMessage = string.Empty;
 
+        /// <summary>
+        /// Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<Tag> Tags { get; } = new();
+        /// <summary>
+        /// Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<Mood_Scale> MoodScales { get; } = new();
+        /// <summary>
+        /// Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<Factor_Type> Factors { get; } = new();
 
         public Tag? SelectedTag
@@ -128,6 +140,9 @@ namespace DnevnikNastroeniya.ViewModels
         public ICommand UpdateFactorCommand { get; }
         public ICommand DeleteFactorCommand { get; }
 
+        /// <summary>
+        /// Управляет просмотром и изменением справочников приложения
+        /// </summary>
         public ReferenceDataViewModel(IReferenceDataService service)
         {
             _service = service ?? throw new ArgumentNullException(nameof(service));
@@ -159,6 +174,9 @@ namespace DnevnikNastroeniya.ViewModels
             LoadData();
         }
 
+        /// <summary>
+        /// Загружает данные, необходимые для отображения окна
+        /// </summary>
         private void LoadData()
         {
             try
@@ -183,6 +201,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Добавляет новый тег в справочник
+        /// </summary>
         private void AddTag()
         {
             ExecuteAction(() =>
@@ -193,6 +214,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Тег успешно добавлен.");
         }
 
+        /// <summary>
+        ///Изменяет название или данные существующего тега
+        ///</summary>
         private void UpdateTag()
         {
             if (SelectedTag == null)
@@ -209,6 +233,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Тег успешно изменён.");
         }
 
+        /// <summary>
+        /// Удаляет тег из справочника
+        /// </summary>
         private void DeleteTag()
         {
             if (SelectedTag == null)
@@ -225,6 +252,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Тег успешно удалён.");
         }
 
+        /// <summary>
+        /// Выполняет операцию: add mood scale
+        /// </summary>
         private void AddMoodScale()
         {
             if (!TryReadScaleRange(out int min, out int max))
@@ -238,6 +268,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Шкала настроения успешно добавлена.");
         }
 
+        /// <summary>
+        /// Выполняет операцию: update mood scale
+        /// </summary>
         private void UpdateMoodScale()
         {
             if (SelectedMoodScale == null)
@@ -257,6 +290,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Шкала настроения успешно изменена.");
         }
 
+        /// <summary>
+        /// Выполняет операцию: delete mood scale
+        /// </summary>
         private void DeleteMoodScale()
         {
             if (SelectedMoodScale == null)
@@ -273,6 +309,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Шкала настроения успешно удалена.");
         }
 
+        /// <summary>
+        /// Добавляет новый фактор настроения в справочник
+        /// </summary>
         private void AddFactor()
         {
             ExecuteAction(() =>
@@ -283,6 +322,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Фактор успешно добавлен.");
         }
 
+        /// <summary>
+        /// Изменяет данные фактора настроения
+        /// </summary>
         private void UpdateFactor()
         {
             if (SelectedFactor == null)
@@ -299,6 +341,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Фактор успешно изменён.");
         }
 
+        /// <summary>
+        /// Удаляет фактор настроения из справочника
+        /// </summary>
         private void DeleteFactor()
         {
             if (SelectedFactor == null)
@@ -315,6 +360,9 @@ namespace DnevnikNastroeniya.ViewModels
             }, "Фактор успешно удалён.");
         }
 
+        /// <summary>
+        /// Проверяет и считывает границы шкалы из введённых значений
+        /// </summary>
         private bool TryReadScaleRange(out int min, out int max)
         {
             min = 0;
@@ -344,6 +392,9 @@ namespace DnevnikNastroeniya.ViewModels
             return true;
         }
 
+        /// <summary>
+        /// Очищает поля ввода границ шкалы
+        /// </summary>
         private void ClearScaleFields()
         {
             ScaleName = string.Empty;
@@ -351,6 +402,9 @@ namespace DnevnikNastroeniya.ViewModels
             ScaleMaxValue = "10";
         }
 
+        /// <summary>
+        /// Выполняет действие, переданное команде
+        /// </summary>
         private void ExecuteAction(Action action, string successMessage)
         {
             try

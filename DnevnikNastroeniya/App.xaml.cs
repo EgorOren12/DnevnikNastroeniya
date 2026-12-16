@@ -62,10 +62,12 @@ namespace DnevnikNastroeniya
             services.AddTransient<LoginViewModel>();
             services.AddTransient<RegistrationViewModel>();
             services.AddTransient<MainWindowViewModel>();
+            services.AddTransient<AboutViewModel>();
 
             services.AddTransient<DnevnikNastroeniya.LoginWindow>();
             services.AddTransient<RegistrationWindow>();
             services.AddTransient<MainWindow>();
+            services.AddTransient<AboutWindow>();
         }
 
         protected override void OnExit(ExitEventArgs e)

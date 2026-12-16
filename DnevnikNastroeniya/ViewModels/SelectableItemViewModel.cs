@@ -4,6 +4,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.ViewModels
 {
+    /// <summary>
+    /// Представляет элемент списка, который пользователь может выбрать
+    /// </summary>
     public class SelectableItemViewModel<T> : ViewModelBase
     {
         private bool _isSelected;
@@ -18,6 +21,9 @@ namespace DnevnikNastroeniya.ViewModels
 
         public string Name { get; }
 
+        /// <summary>
+        /// Представляет элемент списка, который пользователь может выбрать
+        /// </summary>
         public SelectableItemViewModel(T item, string name, bool isSelected = false)
         {
             Item = item;

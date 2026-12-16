@@ -6,6 +6,9 @@ using System.Windows;
 
 namespace DnevnikNastroeniya.ViewModels
 {
+    /// <summary>
+    /// Проверяет данные регистрации и создаёт новую учётную запись
+    /// </summary>
     public class RegistrationViewModel : ViewModelBase
     {
         private readonly IAuthenticationService _authenticationService;
@@ -19,6 +22,9 @@ namespace DnevnikNastroeniya.ViewModels
         private string _statusMessage = string.Empty;
         private bool _isLoading;
 
+        /// <summary>
+        /// Проверяет данные регистрации и создаёт новую учётную запись
+        /// </summary>
         public RegistrationViewModel(
             IAuthenticationService authenticationService,
             INavigationService navigationService)
@@ -84,13 +90,9 @@ namespace DnevnikNastroeniya.ViewModels
         public ICommand RegisterCommand { get; }
         public ICommand BackToLoginCommand { get; }
 
-
-        private void ShowError(string message)
-        {
-            ErrorMessage = message;
-            MessageBox.Show(message, "Ошибка регистрации", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-
+        /// <summary>
+        /// Проверяет регистрационные данные и создаёт учётную запись
+        /// </summary>
         private void RegisterUser()
         {
             ErrorMessage = string.Empty;
@@ -99,19 +101,19 @@ namespace DnevnikNastroeniya.ViewModels
             string validationError = InputValidator.ValidateAccount(Login, Password, FIO);
             if (!string.IsNullOrEmpty(validationError))
             {
-                ShowError(validationError);
+                ErrorMessage = validationError;
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(RepeatPassword))
             {
-                ShowError("Повторите пароль.");
+                ErrorMessage = "Повторите пароль.";
                 return;
             }
 
             if (Password != RepeatPassword)
             {
-                ShowError("Введённые пароли не совпадают.");
+                ErrorMessage = "Введённые пароли не совпадают.";
                 return;
             }
 
@@ -131,8 +133,8 @@ namespace DnevnikNastroeniya.ViewModels
             }
             catch (Exception ex)
             {
-                ShowError("Не удалось зарегистрировать пользователя: " +
-                    InputValidator.GetSafeErrorMessage(ex));
+                ErrorMessage = "Не удалось зарегистрировать пользователя: " +
+                    InputValidator.GetSafeErrorMessage(ex);
             }
             finally
             {

@@ -8,8 +8,14 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Services
 {
+    /// <summary>
+    /// Рассчитывает статистику настроения и использования тегов за выбранный период
+    /// </summary>
     public class StatisticsService : IStatisticsService
     {
+        /// <summary>
+        /// Выполняет операцию: get daily mood statistics
+        /// </summary>
         public List<DailyMoodStatistic> GetDailyMoodStatistics(
             int clientId,
             DateTime? from = null,
@@ -48,6 +54,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get mood distribution
+        /// </summary>
         public List<MoodDistributionStatistic> GetMoodDistribution(
             int clientId,
             DateTime? from = null,
@@ -93,6 +102,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get factor statistics
+        /// </summary>
         public List<FactorStatistic> GetFactorStatistics(
             int clientId,
             DateTime? from = null,
@@ -139,6 +151,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get tag statistics
+        /// </summary>
         public List<TagStatistic> GetTagStatistics(
             int clientId,
             DateTime? from = null,
@@ -176,6 +191,9 @@ namespace DnevnikNastroeniya.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию: get period forecast
+        /// </summary>
         public List<PeriodMoodForecast> GetPeriodForecast(int clientId, int days)
         {
             if (days < 1 || days > 90)
@@ -218,6 +236,9 @@ namespace DnevnikNastroeniya.Services
             return result;
         }
 
+        /// <summary>
+        /// Выполняет операцию: get decline risk
+        /// </summary>
         public DeclineRiskStatistic GetDeclineRisk(int clientId)
         {
             var recent = GetDailyMoodStatistics(clientId)
@@ -242,6 +263,9 @@ namespace DnevnikNastroeniya.Services
             };
         }
 
+        /// <summary>
+        /// Выполняет операцию: get recommendations
+        /// </summary>
         public List<string> GetRecommendations(int clientId, DateTime? from = null, DateTime? to = null)
         {
             var daily = GetDailyMoodStatistics(clientId, from, to);
@@ -257,6 +281,9 @@ namespace DnevnikNastroeniya.Services
             {
                 if (factor.AverageMood <= overall - 1.0)
                     recommendations.Add($"В записях с фактором «{factor.FactorName}» среднее настроение ниже общего ({factor.AverageMood:0.0} против {overall:0.0}). Попробуйте понаблюдать за этим обстоятельством и отмечать, в каких ситуациях оно возникает.");
+                /// <summary>
+                /// Выполняет операцию: if
+                /// </summary>
                 else if (factor.AverageMood >= overall + 1.0)
                     recommendations.Add($"Записи с фактором «{factor.FactorName}» связаны с более высокими оценками настроения ({factor.AverageMood:0.0}). Отмечайте, что именно в таких ситуациях помогает вам.");
             }
@@ -271,6 +298,9 @@ namespace DnevnikNastroeniya.Services
             return recommendations;
         }
 
+        /// <summary>
+        /// Выполняет операцию: build text report
+        /// </summary>
         public string BuildTextReport(int clientId, DateTime? from = null, DateTime? to = null)
         {
             var daily = GetDailyMoodStatistics(clientId, from, to);

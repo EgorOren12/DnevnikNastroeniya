@@ -1,0 +1,92 @@
+<Window x:Class="DnevnikNastroeniya.Windows.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="О программе"
+        Width="480"
+        Height="390"
+        MinWidth="440"
+        MinHeight="360"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#F0F4F8">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" 
+                    HorizontalAlignment="Center" 
+                    Margin="0,8,0,20">
+
+            <TextBlock Text="Дневник настроения" 
+                       FontSize="25" 
+                       FontWeight="Bold"
+                       Foreground="#2C3E50" 
+                       HorizontalAlignment="Center" 
+                       Margin="0,14,0,3"/>
+            <TextBlock Text="Версия 1.0" 
+                       FontSize="13" 
+                       Foreground="#7F8C8D" 
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" 
+                Background="White" 
+                BorderBrush="#DCE3EA" 
+                BorderThickness="1"
+                CornerRadius="8" 
+                Padding="18">
+            <ScrollViewer>
+                <StackPanel>
+                <TextBlock Text="О приложении" 
+                           FontSize="16" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,0,0,8"/>
+                    <TextBlock Text="Разработал: Коваленко Егор Витальевич"
+                           TextWrapping="Wrap" 
+                           Foreground="#465568" 
+                           LineHeight="21"/>
+                <TextBlock Text="Приложение предназначено для ведения личного дневника настроения, отслеживания эмоционального состояния и анализа записей пользователя."
+                           TextWrapping="Wrap" 
+                           Foreground="#465568" 
+                           LineHeight="21"/>
+                <TextBlock Text="Основные возможности" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,14,0,6"/>
+                <TextBlock Text="• Создание и просмотр дневниковых записей&#10;• Работа с тегами и справочниками&#10;• Статистика и визуализация настроения&#10;• Прогнозирование с использованием DeepSeek API&#10;• Формирование рекомендаций и отчётов"
+                           TextWrapping="Wrap" 
+                           Foreground="#465568" 
+                           LineHeight="21"/>
+                <TextBlock Text="Использованные технологии" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,14,0,6"/>
+                <TextBlock Text="C#, WPF, Entity Framework Core, MSSQL Sermer, net 10 " 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,14,0,6"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="2" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Right" 
+                    Margin="0,18,0,0">
+            <Button Content="Закрыть"
+                    Width="100" 
+                    IsDefault="True" 
+                    Command="{Binding CloseCommand}"
+                    Background="#2C3E50" 
+                    Foreground="White" 
+                    BorderThickness="0"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -8,6 +8,9 @@ using DnevnikNastroeniya.Services;
 
 namespace DnevnikNastroeniya.ViewModels
 {
+    /// <summary>
+    /// Обрабатывает создание и редактирование дневниковых записей
+    /// </summary>
     public class AddRecordViewModel : ViewModelBase
     {
         private readonly IRecordService _recordService;
@@ -15,6 +18,9 @@ namespace DnevnikNastroeniya.ViewModels
         private readonly Record? _recordToEdit;
 
         private DateTime? _recordDate = DateTime.Today;
+        /// <summary>
+        /// Возвращает текстовое представление объекта
+        /// </summary>
         private string _recordTime = DateTime.Now.ToString("HH:mm:ss");
         private Mood_Scale? _selectedMoodScale;
         private string _moodLevel = string.Empty;
@@ -23,10 +29,19 @@ namespace DnevnikNastroeniya.ViewModels
         private string _saveButtonText = "Сохранить запись";
         private string _errorMessage = string.Empty;
 
+        /// <summary>
+        /// Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<Mood_Scale> MoodScales { get; } = new();
 
+        /// <summary>
+        /// Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<SelectableItemViewModel<Tag>> Tags { get; } = new();
 
+        /// <summary>
+        /// Выполняет операцию: new
+        /// </summary>
         public ObservableCollection<SelectableItemViewModel<Factor_Type>> Factors { get; } = new();
 
         public DateTime? RecordDate
@@ -81,6 +96,9 @@ namespace DnevnikNastroeniya.ViewModels
 
         public event Action<bool>? CloseRequested;
 
+        /// <summary>
+        /// Обрабатывает создание и редактирование дневниковых записей
+        /// </summary>
         public AddRecordViewModel(IRecordService recordService, Record? recordToEdit = null)
         {
             _recordService = recordService ?? throw new ArgumentNullException(nameof(recordService));
@@ -97,6 +115,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Загружает данные справочников из базы данных
+        /// </summary>
         private void LoadReferenceData()
         {
             try
@@ -128,6 +149,9 @@ namespace DnevnikNastroeniya.ViewModels
             }
         }
 
+        /// <summary>
+        /// Загружает выбранную запись для редактирования
+        /// </summary>
         private void LoadRecordForEditing(Record record)
         {
             WindowTitle = "Редактирование записи";
@@ -155,6 +179,9 @@ namespace DnevnikNastroeniya.ViewModels
                 factor.IsSelected = selectedFactorIds.Contains(factor.Item.Id);
         }
 
+        /// <summary>
+        /// Сохраняет текущие данные
+        /// </summary>
         private void Save()
         {
             ErrorMessage = string.Empty;

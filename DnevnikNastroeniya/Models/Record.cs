@@ -5,6 +5,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Models
 {
+    /// <summary>
+    /// Описывает запись настроения пользователя
+    /// </summary>
     public class Record
     {
         public int Id { get; set; }

@@ -4,6 +4,9 @@ using System.Text;
 
 namespace DnevnikNastroeniya.Models
 {
+    /// <summary>
+    /// Описывает шкалу оценки настроения
+    /// </summary>
     public class Mood_Scale
     {
         public int Id { get; set; }
