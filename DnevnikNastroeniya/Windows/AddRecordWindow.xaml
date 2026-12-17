@@ -5,6 +5,7 @@
         Height="760"
         Width="650"
         MinHeight="650"
+        Icon="/Icons/icons8-плюс-50.png"
         MinWidth="500"
         WindowStartupLocation="CenterOwner"
         Background="#F4F7F6">

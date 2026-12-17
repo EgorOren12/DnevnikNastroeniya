@@ -4,6 +4,7 @@
         Title="Управление справочниками"
         Height="620"
         Width="850"
+        Icon="/Icons/icons8-книга-48.png"
         MinHeight="500"
         MinWidth="700"
         WindowStartupLocation="CenterOwner">

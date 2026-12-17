@@ -9,6 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Icons\icons8-дневник-48.png" />
+    <None Remove="Icons\icons8-информация-48.png" />
+    <None Remove="Icons\icons8-книга-48.png" />
+    <None Remove="Icons\icons8-плюс-50.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.2.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
@@ -22,6 +29,13 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="Microsoft.SqlServer.Server" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Icons\icons8-дневник-48.png" />
+    <Resource Include="Icons\icons8-информация-48.png" />
+    <Resource Include="Icons\icons8-книга-48.png" />
+    <Resource Include="Icons\icons8-плюс-50.png" />
   </ItemGroup>
 
 </Project>

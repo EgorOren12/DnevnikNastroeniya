@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:DnevnikNastroeniya.Windows"
         xmlns:helpers="clr-namespace:DnevnikNastroeniya.Helpers"
         mc:Ignorable="d"
+        Icon="/Icons/icons8-дневник-48.png"
                 Title="Регистрация" Height="540" Width="350"
         MinHeight="540" MaxHeight="540"
         MinWidth="350" MaxWidth="350"

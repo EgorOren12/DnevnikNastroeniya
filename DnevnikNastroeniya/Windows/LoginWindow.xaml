@@ -4,6 +4,7 @@
         xmlns:helpers="clr-namespace:DnevnikNastroeniya.Helpers"
         Title="Авторизация"
         Height="420"
+        Icon="/Icons/icons8-дневник-48.png"
         Width="300"
         MinHeight="420"
         MaxHeight="420"

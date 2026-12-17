@@ -4,6 +4,7 @@
         Title="О программе"
         Width="480"
         Height="390"
+        Icon="/Icons/icons8-информация-48.png"
         MinWidth="440"
         MinHeight="360"
         ResizeMode="NoResize"
